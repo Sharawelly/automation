@@ -24,6 +24,7 @@ public class BaseTest {
         WebDriverManager.chromedriver().setup();
 
         ChromeOptions options = new ChromeOptions();
+        // Adds one Chrome flag: start the browser maximized (full screen).
         options.addArguments("--start-maximized");
 
         driver = new ChromeDriver(options);
