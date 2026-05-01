@@ -21,6 +21,13 @@ public class CategoryPage {
     private final By breadcrumbItems    = By.cssSelector("ul.breadcrumb > li");
     private final By productPrices      = By.cssSelector(".product-thumb .price");
     private final By leftMenuItems      = By.cssSelector("#column-left .list-group-item");
+    private final By sortDropdown       = By.id("input-sort");
+    private final By productNames       = By.cssSelector(".product-thumb h4 a");
+    private final By addToCartButton    = By.xpath("//button[contains(@onclick, 'cart.add')]");
+    private final By compareButton      = By.xpath("//button[contains(@onclick, 'compare.add')]");
+    private final By successAlert       = By.cssSelector(".alert-success");
+    private final By compareLink        = By.id("compare-total");
+    private final By cartLink           = By.xpath("//a[@title='Shopping Cart']");
 
     public CategoryPage(WebDriver driver) {
         this.driver = driver;
@@ -107,5 +114,67 @@ public class CategoryPage {
             }
         }
         return false;
+    }
+
+    @Step("Sort products by '{option}'")
+    public void selectSortOption(String option) {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(sortDropdown));
+        WebElement dropdown = driver.findElement(sortDropdown);
+        org.openqa.selenium.support.ui.Select select = new org.openqa.selenium.support.ui.Select(dropdown);
+        select.selectByVisibleText(option);
+    }
+
+    @Step("Get list of all visible product names")
+    public List<String> getProductNames() {
+        return driver.findElements(productNames).stream()
+                .map(WebElement::getText)
+                .toList();
+    }
+
+    @Step("Add product '{productName}' to cart")
+    public void addProductToCart(String productName) {
+        By productAddToCart = By.xpath("//a[text()='" + productName + "']/ancestor::div[@class='product-thumb']//button[contains(@onclick, 'cart.add')]");
+        driver.findElement(productAddToCart).click();
+    }
+
+    @Step("Add product '{productName}' to comparison")
+    public void addProductToCompare(String productName) {
+        By productCompare = By.xpath("//a[text()='" + productName + "']/ancestor::div[@class='product-thumb']//button[contains(@onclick, 'compare.add')]");
+        driver.findElement(productCompare).click();
+    }
+
+    @Step("Set delivery date to '{date}' and add to cart")
+    public void setDeliveryDateAndAddToCart(String date) {
+        WebElement dateInput = driver.findElement(By.id("input-option225"));
+        dateInput.clear();
+        dateInput.sendKeys(date);
+        driver.findElement(By.id("button-cart")).click();
+    }
+
+    @Step("Add first product to cart")
+    public void addFirstProductToCart() {
+        driver.findElement(addToCartButton).click();
+    }
+
+    @Step("Add first product to comparison")
+    public void addFirstProductToCompare() {
+        driver.findElement(compareButton).click();
+    }
+
+    @Step("Get success message text")
+    public String getSuccessMessage() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(successAlert)).getText();
+    }
+
+    @Step("Navigate to Product Comparison page")
+    public void goToComparison() {
+        driver.findElement(compareLink).click();
+    }
+
+    @Step("Navigate to Shopping Cart")
+    public void goToCart() {
+        driver.findElement(cartLink).click();
     }
 }

@@ -26,6 +26,9 @@ public class TestDataCreator {
         createRegistrationSheet(workbook);
         createCurrencySheet(workbook);
         createNavigationSheet(workbook);
+        createSearchSheet(workbook);
+        createSortingSheet(workbook);
+        createCheckoutSheet(workbook);
 
         new File("test-data").mkdirs();
         FileOutputStream fos = new FileOutputStream("test-data/testData.xlsx");
@@ -132,5 +135,49 @@ public class TestDataCreator {
         XSSFRow row1 = sheet.createRow(1);
         row1.createCell(0).setCellValue("Tablets");
         row1.createCell(1).setCellValue("Tablets");
+    }
+
+    // ── Sheet 5: Search Data ──────────────────────────────────────────────────
+    private static void createSearchSheet(XSSFWorkbook wb) {
+        XSSFSheet sheet = wb.createSheet("SearchData");
+        XSSFRow header = sheet.createRow(0);
+        header.createCell(0).setCellValue("searchTerm");
+        header.createCell(1).setCellValue("expectedProduct");
+        header.createCell(2).setCellValue("subCategory");
+
+        // Basic Search
+        XSSFRow row1 = sheet.createRow(1);
+        row1.createCell(0).setCellValue("MacBook");
+        row1.createCell(1).setCellValue("MacBook");
+
+        // Subcategory Search
+        XSSFRow row2 = sheet.createRow(2);
+        row2.createCell(0).setCellValue("Apple Cinema 30");
+        row2.createCell(1).setCellValue("Apple Cinema 30");
+        row2.createCell(2).setCellValue("Desktops");
+    }
+
+    // ── Sheet 6: Sorting Data ─────────────────────────────────────────────────
+    private static void createSortingSheet(XSSFWorkbook wb) {
+        XSSFSheet sheet = wb.createSheet("SortingData");
+        XSSFRow header = sheet.createRow(0);
+        header.createCell(0).setCellValue("category");
+        header.createCell(1).setCellValue("sortOption");
+
+        XSSFRow row1 = sheet.createRow(1);
+        row1.createCell(0).setCellValue("Desktops");
+        row1.createCell(1).setCellValue("Name (A - Z)");
+    }
+
+    // ── Sheet 7: Checkout Data ────────────────────────────────────────────────
+    private static void createCheckoutSheet(XSSFWorkbook wb) {
+        XSSFSheet sheet = wb.createSheet("CheckoutData");
+        XSSFRow header = sheet.createRow(0);
+        header.createCell(0).setCellValue("product");
+        header.createCell(1).setCellValue("paymentMethod");
+
+        XSSFRow row1 = sheet.createRow(1);
+        row1.createCell(0).setCellValue("iPhone");
+        row1.createCell(1).setCellValue("Cash On Delivery");
     }
 }

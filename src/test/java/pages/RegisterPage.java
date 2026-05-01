@@ -72,8 +72,14 @@ public class RegisterPage {
 
     @Step("Check if required-field validation errors are displayed")
     public boolean hasRequiredFieldErrors() {
-        List<WebElement> errors = driver.findElements(validationErrors);
-        return !errors.isEmpty();
+        try {
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(validationErrors));
+            List<WebElement> errors = driver.findElements(validationErrors);
+            return !errors.isEmpty();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @Step("Check if password length error is displayed")
