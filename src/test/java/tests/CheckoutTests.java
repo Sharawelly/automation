@@ -2,9 +2,13 @@ package tests;
 
 import base.BaseTest;
 import configuration.ExcelUtils;
+import io.qameta.allure.Allure;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
+import io.qameta.allure.model.Status;
+import io.qameta.allure.model.StepResult;
+import java.util.UUID;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import pages.CartPage;
@@ -119,6 +123,13 @@ public class CheckoutTests extends BaseTest {
         // ── Before Step 7: remove any product marked as out of stock (***) ──
         String activeProduct = productName;
         if (cartPage.isProductOutOfStock(productName)) {
+            String warnUuid = UUID.randomUUID().toString();
+            Allure.getLifecycle().startStep(warnUuid, new StepResult()
+                    .setName("⚠ WARNING: '" + productName + "' is out of stock (*** in cart). "
+                            + "Removing it and substituting with fallback product '" + fallbackProduct + "'.")
+                    .setStatus(Status.BROKEN));
+            Allure.getLifecycle().stopStep(warnUuid);
+
             cartPage.removeProduct(productName);
             homePage.searchFor(fallbackProduct);
             catPage.clickProduct(fallbackProduct);
