@@ -5,9 +5,11 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -21,6 +23,9 @@ public class CategoryPage {
     private final By breadcrumbItems    = By.cssSelector("ul.breadcrumb > li");
     private final By productPrices      = By.cssSelector(".product-thumb .price");
     private final By leftMenuItems      = By.cssSelector("#column-left .list-group-item");
+    private final By sortDropdown       = By.id("input-sort");
+    private final By productNameItems   = By.cssSelector(".product-thumb .caption h4 a");
+    private final By successAlertMsg    = By.cssSelector("div.alert-success");
 
     public CategoryPage(WebDriver driver) {
         this.driver = driver;
@@ -78,6 +83,91 @@ public class CategoryPage {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    // ── Cart ─────────────────────────────────────────────────────────────────
+
+    @Step("Click on product: {productName}")
+    public void clickProduct(String productName) {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait.until(ExpectedConditions.elementToBeClickable(
+                By.xpath("//div[contains(@class,'product-thumb')]//h4/a[contains(text(),'" + productName + "')]")
+        )).click();
+    }
+
+    @Step("Add '{productName}' to cart from listing")
+    public String addProductToCartByName(String productName) {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait.until(ExpectedConditions.elementToBeClickable(
+                By.xpath("//div[contains(@class,'product-thumb')][.//h4/a[contains(text(),'" + productName
+                        + "')]]//button[contains(@onclick,'cart.add')]")
+        )).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(successAlertMsg));
+        return driver.findElement(successAlertMsg).getText().trim();
+    }
+
+    @Step("Get success alert message")
+    public String getSuccessMessage() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(successAlertMsg));
+        return driver.findElement(successAlertMsg).getText().trim();
+    }
+
+    // ── Sort ──────────────────────────────────────────────────────────────────
+
+    @Step("Select sort option: {sortOption}")
+    public void selectSortBy(String sortOption) {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        WebElement dropdown = wait.until(ExpectedConditions.elementToBeClickable(sortDropdown));
+        WebElement firstProduct = driver.findElement(productNameItems);
+        new Select(dropdown).selectByVisibleText(sortOption);
+        wait.until(ExpectedConditions.stalenessOf(firstProduct));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(productNameItems));
+    }
+
+    @Step("Get all product names on the page")
+    public List<String> getProductNames() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(productNameItems));
+        List<WebElement> elements = driver.findElements(productNameItems);
+        List<String> names = new ArrayList<>();
+        for (WebElement el : elements) {
+            names.add(el.getText().trim());
+        }
+        return names;
+    }
+
+    // ── Out-of-stock detection ────────────────────────────────────────────────
+
+    @Step("Check if '{productName}' is shown as out-of-stock in the category listing")
+    public boolean isProductOutOfStock(String productName) {
+        try {
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(productNameItems));
+            WebElement thumb = driver.findElement(By.xpath(
+                    "//div[contains(@class,'product-thumb')][.//h4/a[contains(text(),'"
+                            + productName + "')]]"));
+            List<WebElement> addBtns = thumb.findElements(
+                    By.xpath(".//button[contains(@onclick,'cart.add')]"));
+            if (addBtns.isEmpty()) return true;
+            return thumb.getText().toLowerCase().contains("out of stock");
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    @Step("Find the name of the first in-stock product in the listing")
+    public String getFirstInStockProductName() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(productNameItems));
+        for (WebElement thumb : driver.findElements(By.cssSelector(".product-thumb"))) {
+            List<WebElement> addBtns = thumb.findElements(
+                    By.xpath(".//button[contains(@onclick,'cart.add')]"));
+            if (!addBtns.isEmpty() && !thumb.getText().toLowerCase().contains("out of stock")) {
+                return thumb.findElement(By.cssSelector(".caption h4 a")).getText().trim();
+            }
+        }
+        return null;
     }
 
     // ── Prices / Currency ─────────────────────────────────────────────────────

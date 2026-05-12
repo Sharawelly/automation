@@ -5,7 +5,9 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import java.io.FileInputStream;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ExcelUtils {
 
@@ -40,6 +42,40 @@ public class ExcelUtils {
         fis.close();
 
         return data.toArray(new Object[0][]);
+    }
+
+    /**
+     * Reads a sheet whose first row is a header row and whose second row is data,
+     * returning a map of header-name → cell-value.
+     * Useful for single-row test-data sheets (e.g. CheckoutData).
+     */
+    public static Map<String, String> getDataAsMap(String filePath, String sheetName) throws Exception {
+        FileInputStream fis = new FileInputStream(filePath);
+        Workbook workbook = new XSSFWorkbook(fis);
+        Sheet sheet = workbook.getSheet(sheetName);
+
+        if (sheet == null) {
+            workbook.close();
+            fis.close();
+            throw new IllegalArgumentException(
+                "Sheet '" + sheetName + "' not found in " + filePath
+                + ". Run utils.TestDataCreator.main() to add the missing sheet.");
+        }
+
+        Row headerRow = sheet.getRow(0);
+        Row dataRow   = sheet.getRow(1);
+
+        int totalCols = headerRow.getLastCellNum();
+        Map<String, String> map = new LinkedHashMap<>();
+        for (int col = 0; col < totalCols; col++) {
+            String key   = getCellValue(headerRow.getCell(col));
+            String value = getCellValue(dataRow.getCell(col));
+            if (!key.isEmpty()) map.put(key, value);
+        }
+
+        workbook.close();
+        fis.close();
+        return map;
     }
 
     private static String getCellValue(Cell cell) {

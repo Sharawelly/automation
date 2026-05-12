@@ -5,35 +5,48 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 
 /**
- * Run this class ONCE (right-click → Run 'main') before executing any tests.
- * It creates   test-data/testData.xlsx   with all required test data sheets.
+ * Run this class (right-click → Run 'main') whenever a new sheet is added.
+ * Safe to re-run: opens the existing file and only adds sheets that are missing,
+ * so existing data is never overwritten.
  *
- * LoginData sheet      → Tests 3 & 4  (valid / invalid login)
- * RegistrationData     → Tests 1 & 2  (register with / without errors)
- * CurrencyData         → Test 5       (change currency)
- * NavigationData       → Test 6       (breadcrumb & left menu)
+ * LoginData       → Tests 3 & 4  (valid / invalid login)
+ * RegistrationData→ Tests 1 & 2  (register with / without errors)
+ * CurrencyData    → Test 5       (change currency)
+ * NavigationData  → Test 6       (breadcrumb & left menu)
+ * CheckoutData    → Test 11      (normal checkout & confirm order)
  */
 public class TestDataCreator {
 
     public static void main(String[] args) throws Exception {
 
-        XSSFWorkbook workbook = new XSSFWorkbook();
-
-        createLoginSheet(workbook);
-        createRegistrationSheet(workbook);
-        createCurrencySheet(workbook);
-        createNavigationSheet(workbook);
-
         new File("test-data").mkdirs();
-        FileOutputStream fos = new FileOutputStream("test-data/testData.xlsx");
+        File file = new File("test-data/testData.xlsx");
+
+        // Open existing workbook if the file already exists; otherwise create fresh
+        XSSFWorkbook workbook;
+        if (file.exists()) {
+            workbook = new XSSFWorkbook(new FileInputStream(file));
+        } else {
+            workbook = new XSSFWorkbook();
+        }
+
+        // Only create a sheet if it does not already exist
+        if (workbook.getSheet("LoginData")        == null) createLoginSheet(workbook);
+        if (workbook.getSheet("RegistrationData") == null) createRegistrationSheet(workbook);
+        if (workbook.getSheet("CurrencyData")     == null) createCurrencySheet(workbook);
+        if (workbook.getSheet("NavigationData")   == null) createNavigationSheet(workbook);
+        if (workbook.getSheet("CheckoutData")     == null) createCheckoutSheet(workbook);
+
+        FileOutputStream fos = new FileOutputStream(file);
         workbook.write(fos);
         fos.close();
         workbook.close();
 
-        System.out.println("test-data/testData.xlsx created successfully.");
+        System.out.println("test-data/testData.xlsx updated successfully.");
     }
 
     // ── Sheet 1: Login Data ───────────────────────────────────────────────────
@@ -119,6 +132,37 @@ public class TestDataCreator {
         row1.createCell(0).setCellValue("EUR");
         row1.createCell(1).setCellValue("Euro");
         row1.createCell(2).setCellValue("€");
+    }
+
+    // ── Sheet 5: Checkout Data ────────────────────────────────────────────────
+    private static void createCheckoutSheet(XSSFWorkbook wb) {
+        XSSFSheet sheet = wb.createSheet("CheckoutData");
+
+        XSSFRow header = sheet.createRow(0);
+        header.createCell(0).setCellValue("productName");
+        header.createCell(1).setCellValue("fallbackProduct");
+        header.createCell(2).setCellValue("firstName");
+        header.createCell(3).setCellValue("lastName");
+        header.createCell(4).setCellValue("address1");
+        header.createCell(5).setCellValue("city");
+        header.createCell(6).setCellValue("postCode");
+        header.createCell(7).setCellValue("country");
+        header.createCell(8).setCellValue("region");
+        header.createCell(9).setCellValue("deliveryComment");
+        header.createCell(10).setCellValue("tcWarning");
+
+        XSSFRow row1 = sheet.createRow(1);
+        row1.createCell(0).setCellValue("iPod Shuffle");
+        row1.createCell(1).setCellValue("HP LP3065");
+        row1.createCell(2).setCellValue("John");
+        row1.createCell(3).setCellValue("Doe");
+        row1.createCell(4).setCellValue("1 Test Avenue");
+        row1.createCell(5).setCellValue("Los Angeles");
+        row1.createCell(6).setCellValue("90001");
+        row1.createCell(7).setCellValue("United States");
+        row1.createCell(8).setCellValue("California");
+        row1.createCell(9).setCellValue("Please deliver between 9am-5pm");
+        row1.createCell(10).setCellValue("Terms & Conditions");
     }
 
     // ── Sheet 4: Navigation Data ──────────────────────────────────────────────
